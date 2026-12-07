@@ -1,0 +1,233 @@
+import java.util.Scanner;
+
+public class BarangayResidentRecordSystem {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+
+        final int MAX = 100;                      // maximum number of residents
+        String[] names = new String[MAX];         // same index = same resident
+        String[] ages = new String[MAX];
+        String[] addresses = new String[MAX];
+        int count = 0;                            // number of saved residents
+
+        // NOTE: .equals() compares two Strings.
+        // Example: choice.equals("1") means "is the text in choice exactly 1?"
+        boolean running = true;               // false = the whole program ends
+     // The records stay saved while the program runs, so the Secretary and the
+    // Staff can take turns using it. "Switch User" goes back to the role screen.
+        
+        while (running) {
+
+        // ===== IDENTIFY THE ROLE =====
+        String role = "";
+        while (role.equals("")) {
+            System.out.println("BARANGAY RESIDENT RECORD SYSTEM");
+            System.out.println("========================================");
+            System.out.println("Who is using the system?");
+            System.out.println("1. Barangay Secretary");
+            System.out.println("2. Barangay Staff");
+            System.out.println("========================================");
+            System.out.print("Enter your role: ");
+            String roleChoice = input.nextLine();
+
+            if (roleChoice.equals("1")) {
+                role = "Barangay Secretary";
+            } else if (roleChoice.equals("2")) {
+                role = "Barangay Staff";
+            } else {
+                System.out.println("");
+                System.out.println("Invalid choice. Please select 1-2.");
+                System.out.println();
+            }
+        }
+        
+            String correctUsername = "";
+            String correctPassword = "";
+            if (role.equals("Barangay Secretary")){
+                correctUsername = "secretary";
+                correctPassword = "sec123";
+            } else {
+                correctUsername = "staff";
+                correctPassword = "staff123";
+            }
+        
+            System.out.print("Enter username: ");
+            String inputUsername = input.nextLine();
+            System.out.print("Enter password: ");
+            String inputPassword = input.nextLine();
+
+            boolean loggedIn = false;
+            if (inputUsername.equals(correctUsername) && inputPassword.equals(correctPassword)) {
+                 loggedIn = true;
+                 System.out.println("");
+                 System.out.println("Login successful. Logged in as: " + role);
+            } else {
+                System.out.println("");
+                 System.out.println("Incorrect username or password.");
+                }
+            System.out.println();
+
+        // ===== MAIN MENU =====
+        while (loggedIn) {
+            System.out.println("BARANGAY RESIDENT RECORD SYSTEM");
+            System.out.println("========================================");
+            System.out.println("1. Add Resident Record");
+            System.out.println("2. View All Resident Records");
+            System.out.println("3. Search Resident Record");
+            System.out.println("4. Update Resident Record");
+            System.out.println("5. Delete Resident Record");
+            System.out.println("6. Switch User");
+            System.out.println("7. Exit");
+            System.out.println("========================================");
+            System.out.print("Enter your choice: ");
+            String choice = input.nextLine();
+            
+             // Barangay Staff can only view and search (options 2, 3)
+             if (role.equals("Barangay Staff") && (choice.equals("1") || choice.equals("4") || choice.equals("5"))) {
+                System.out.println("Access denied. Only the Barangay Secretary can do this.");
+
+             }  else if (choice.equals("1")) {
+                // CREATE
+                if (count == MAX) {
+                    System.out.println("");
+                    System.out.println("Resident list is full.");
+                } else {
+                    System.out.print("Enter name: ");
+                    String name = input.nextLine();
+                    System.out.print("Enter age: ");
+                    String age = input.nextLine();
+                    System.out.print("Enter address (purok/street): ");
+                    String address = input.nextLine();
+
+                    if (name.equals("") || age.equals("") || address.equals("")) {
+                        System.out.println("");
+                        System.out.println("Fields cannot be empty. Record not added.");
+                    } else {
+                        names[count] = name;
+                        ages[count] = age;
+                        addresses[count] = address;
+                        count++;
+                        System.out.println("");
+                        System.out.println("Resident record added successfully!");
+                    }
+                }
+
+            } else if (choice.equals("2")) {
+                // READ (view all)
+                if (count == 0) {
+                    System.out.println("");
+                    System.out.println("No resident records yet.");
+                } else {
+                    System.out.println("");
+                    System.out.println("--- ALL RESIDENTS ---");
+                    for (int i = 0; i < count; i++) {
+                        System.out.println((i + 1) + ". " + names[i] + " | " + ages[i] + " | " + addresses[i]);
+                    }
+                }
+
+            } else if (choice.equals("3")) {
+                // READ (search)
+                System.out.print("Enter name to search: ");
+                String searchName = input.nextLine();
+
+                int index = -1;                   // -1 means "not found yet"
+                for (int i = 0; i < count; i++) {
+                    if (names[i].equals(searchName)) {
+                        index = i;
+                        break;                    // stop the loop, we found it
+                    }
+                }
+
+                if (index == -1) {
+                    System.out.println("");
+                    System.out.println("Resident not found.");
+                } else {
+                    System.out.println("");
+                    System.out.println("Resident Information");
+                    System.out.println("Name:    " + names[index]);
+                    System.out.println("Age:     " + ages[index]);
+                    System.out.println("Address: " + addresses[index]);
+                    System.out.println("");
+                }
+
+            } else if (choice.equals("4")) {
+                // UPDATE
+                System.out.print("Enter name of resident to update: ");
+                String updateName = input.nextLine();
+
+                int index = -1;
+                for (int i = 0; i < count; i++) {
+                    if (names[i].equals(updateName)) {
+                        index = i;
+                        break;
+                    }
+                }
+
+                if (index == -1) {
+                    System.out.println("");
+                    System.out.println("Resident not found.");
+                } else {
+                    System.out.print("Enter new age: ");
+                    String newAge = input.nextLine();
+                    System.out.print("Enter new address (purok/street): ");
+                    String newAddress = input.nextLine();
+
+                    if (newAge.equals("") || newAddress.equals("")) {
+                        System.out.println("");
+                        System.out.println("Fields cannot be empty. Record not updated.");
+                    } else {
+                        ages[index] = newAge;
+                        addresses[index] = newAddress;
+                        System.out.println("");
+                        System.out.println("Resident record updated successfully!");
+                    }
+                }
+
+            } else if (choice.equals("5")) {
+                // DELETE
+                System.out.print("Enter name of resident to delete: ");
+                String deleteName = input.nextLine();
+
+                int index = -1;
+                for (int i = 0; i < count; i++) {
+                    if (names[i].equals(deleteName)) {
+                        index = i;
+                        break;
+                    }
+                }
+
+                if (index == -1) {
+                    System.out.println("");
+                    System.out.println("Resident not found.");
+                } else {
+                    // move every resident after it one slot to the left
+                    for (int i = index; i < count - 1; i++) {
+                        names[i] = names[i + 1];
+                        ages[i] = ages[i + 1];
+                        addresses[i] = addresses[i + 1];
+                    }
+                    count--;
+                    System.out.println("");
+                    System.out.println("Resident record deleted successfully!");
+                }
+
+            } else if (choice.equals("6")) {
+                 System.out.println("");
+                 System.out.println("Logged out. Records are still saved.");
+                 System.out.println();
+                 break;
+
+            } else if (choice.equals("7")) {
+                  System.out.println("Thank you for using the Barangay Resident Record System. Goodbye!");
+                  running = false;
+                  break;                            // leave the menu loop
+
+            } else {
+                System.out.println("Invalid choice. Please select 1-6.");
+            }
+
+            System.out.println();
+        }
+    }
+}
+}
